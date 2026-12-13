@@ -2,7 +2,7 @@ name: DayNightFactions
 version: 1.0.0
 author: Swartzz
 main: com.daynight.DayNightPlugin
-api-version: 1.13
+api-version: '26.3'
 description: Choose your faction - Sun-Seeker or Night-Stalker - and survive in your preferred light conditions.
 
 commands:

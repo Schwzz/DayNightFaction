@@ -7,8 +7,7 @@ import com.daynight.config.ConfigManager;
 import com.daynight.event.ServerEventManager;
 import com.daynight.faction.Faction;
 import com.daynight.region.Sanctuary;
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.TextComponent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -55,12 +54,10 @@ public class GameTask extends BukkitRunnable {
                 int remaining = graceSeconds.get(uuid) - 1;
                 if (remaining <= 0) {
                     graceSeconds.remove(uuid);
-                    player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                            TextComponent.fromLegacyText(ChatColor.GREEN + "✔ Grace period ended. Good luck!"));
+                    sendActionBar(player, ChatColor.GREEN + "✔ Grace period ended. Good luck!");
                 } else {
                     graceSeconds.put(uuid, remaining);
-                    player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                            TextComponent.fromLegacyText(ChatColor.AQUA + "⏳ Grace period: " + ChatColor.WHITE + remaining + "s"));
+                    sendActionBar(player, ChatColor.AQUA + "⏳ Grace period: " + ChatColor.WHITE + remaining + "s");
                 }
                 continue;
             }
@@ -78,15 +75,13 @@ public class GameTask extends BukkitRunnable {
             Sanctuary sanctuary = this.plugin.getSanctuaryManager().findAt(player.getLocation());
             if (sanctuary != null) {
                 this.leaveDanger(player, uuid);
-                player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                        TextComponent.fromLegacyText(ChatColor.GREEN + "✦ Sanctuary: " + sanctuary.getName()));
+                sendActionBar(player, ChatColor.GREEN + "✦ Sanctuary: " + sanctuary.getName());
                 continue;
             }
 
             if (this.plugin.getEventManager().isNeutral()) {
                 this.leaveDanger(player, uuid);
-                player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                        TextComponent.fromLegacyText(ChatColor.AQUA + "☯ Neutral cycle: SAFE"));
+                sendActionBar(player, ChatColor.AQUA + "☯ Neutral cycle: SAFE");
                 continue;
             }
 
@@ -148,7 +143,7 @@ public class GameTask extends BukkitRunnable {
 
             String hud = buildHUD(faction, lightLevel, threshold,
                     inDanger ? dangerScale.getOrDefault(uuid, cfg.getDamageBase()) : 0.0, inDanger);
-            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(hud));
+            sendActionBar(player, hud);
         }
     }
 
@@ -278,5 +273,9 @@ public class GameTask extends BukkitRunnable {
 
     private void playSound(Player player, String soundName) {
         XSound.matchXSound(soundName).ifPresent(sound -> sound.play(player));
+    }
+
+    private void sendActionBar(Player player, String message) {
+        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(message));
     }
 }
