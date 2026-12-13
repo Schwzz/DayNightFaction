@@ -16,6 +16,11 @@ public class ConfigManager {
     @Getter private double safeZoneRecovery;
     @Getter private int safeZoneRecoveryIntervalTicks;
     @Getter private int lightThreshold;
+    @Getter private String lightDetectionMode;
+    @Getter private boolean factionBalanceEnabled;
+    @Getter private int factionBalanceMaxDifference;
+    @Getter private String factionBalanceMode;
+    @Getter private int eventLightShift;
 
     @Getter private int effectsDelayTicks;
     @Getter private List<String> sunSeekerEffects;
@@ -43,7 +48,17 @@ public class ConfigManager {
         this.damageIntervalTicks = Math.max(20, this.plugin.getConfig().getInt("damage.interval-ticks", 100));
         this.safeZoneRecovery = Math.max(0.0, this.plugin.getConfig().getDouble("safe-zone-recovery.amount", 1.0));
         this.safeZoneRecoveryIntervalTicks = Math.max(20, this.plugin.getConfig().getInt("safe-zone-recovery.interval-ticks", 100));
-        this.lightThreshold = this.plugin.getConfig().getInt("light-threshold", 8);
+        this.lightThreshold = Math.max(0, Math.min(15, this.plugin.getConfig().getInt("light-threshold", 8)));
+        this.lightDetectionMode = this.plugin.getConfig().getString("light-detection", "COMBINED").toUpperCase();
+        if (!this.lightDetectionMode.equals("COMBINED") && !this.lightDetectionMode.equals("BLOCK")
+                && !this.lightDetectionMode.equals("SKY")) this.lightDetectionMode = "COMBINED";
+        this.factionBalanceEnabled = this.plugin.getConfig().getBoolean("faction-balance.enabled", true);
+        this.factionBalanceMaxDifference = Math.max(0, this.plugin.getConfig().getInt("faction-balance.max-difference", 5));
+        this.factionBalanceMode = this.plugin.getConfig().getString("faction-balance.mode", "WARN").toUpperCase();
+        if (!this.factionBalanceMode.equals("WARN") && !this.factionBalanceMode.equals("RESTRICT")) {
+            this.factionBalanceMode = "WARN";
+        }
+        this.eventLightShift = Math.max(0, Math.min(15, this.plugin.getConfig().getInt("events.light-shift", 4)));
         this.effectsDelayTicks = Math.max(20, this.plugin.getConfig().getInt("effects.delay-ticks", 200));
         this.sunSeekerEffects = this.plugin.getConfig().getStringList("effects.sun-seeker");
         this.nightStalkerEffects = this.plugin.getConfig().getStringList("effects.night-stalker");
@@ -74,4 +89,27 @@ public class ConfigManager {
     public void reload() {
         this.load();
     }
+
+    public double getDamageBase() { return damageBase; }
+    public double getDamageIncrement() { return damageIncrement; }
+    public double getDamageMax() { return damageMax; }
+    public int getDamageIntervalTicks() { return damageIntervalTicks; }
+    public double getSafeZoneRecovery() { return safeZoneRecovery; }
+    public int getSafeZoneRecoveryIntervalTicks() { return safeZoneRecoveryIntervalTicks; }
+    public int getLightThreshold() { return lightThreshold; }
+    public String getLightDetectionMode() { return lightDetectionMode; }
+    public boolean isFactionBalanceEnabled() { return factionBalanceEnabled; }
+    public int getFactionBalanceMaxDifference() { return factionBalanceMaxDifference; }
+    public String getFactionBalanceMode() { return factionBalanceMode; }
+    public int getEventLightShift() { return eventLightShift; }
+    public int getEffectsDelayTicks() { return effectsDelayTicks; }
+    public List<String> getSunSeekerEffects() { return sunSeekerEffects; }
+    public List<String> getNightStalkerEffects() { return nightStalkerEffects; }
+    public List<String> getSunSeekerPassives() { return sunSeekerPassives; }
+    public List<String> getNightStalkerPassives() { return nightStalkerPassives; }
+    public boolean isDisableBeds() { return disableBeds; }
+    public int getGracePeriodSeconds() { return gracePeriodSeconds; }
+    public String getDangerSound() { return dangerSound; }
+    public String getSafetySound() { return safetySound; }
+    public List<Integer> getDangerEscalationSeconds() { return dangerEscalationSeconds; }
 }

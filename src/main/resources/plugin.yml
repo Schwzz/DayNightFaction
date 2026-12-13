@@ -7,9 +7,8 @@ description: Choose your faction - Sun-Seeker or Night-Stalker - and survive in 
 
 commands:
   dnf:
-    description: DayNightFactions admin command.
-    usage: /dnf <changefaction|reset|reload>
-    permission: daynightfactions.admin
+    description: DayNightFactions commands.
+    usage: /dnf <info|stats|top|admin-command>
 
 permissions:
   daynightfactions.admin:

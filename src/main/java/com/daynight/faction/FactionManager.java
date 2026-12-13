@@ -86,6 +86,20 @@ public class FactionManager {
         return this.factionMap.get(uuid);
     }
 
+    public int getFactionCount(Faction faction) {
+        int count = 0;
+        for (Map.Entry<UUID, Faction> entry : this.factionMap.entrySet()) {
+            if (entry.getValue() == faction && !this.isExempted(entry.getKey())) count++;
+        }
+        return count;
+    }
+
+    public boolean wouldExceedBalance(Faction faction, int maxDifference) {
+        int sunCount = this.getFactionCount(Faction.SUN_SEEKER) + (faction == Faction.SUN_SEEKER ? 1 : 0);
+        int nightCount = this.getFactionCount(Faction.NIGHT_STALKER) + (faction == Faction.NIGHT_STALKER ? 1 : 0);
+        return Math.abs(sunCount - nightCount) > maxDifference;
+    }
+
     public void setFaction(UUID uuid, Faction faction) {
         this.factionMap.put(uuid, faction);
         this.saveData();

@@ -57,6 +57,7 @@ public class ChoiceGUI extends InventoryGUI {
                 })
                 .consumer(event -> {
                     Player clicker = (Player) event.getWhoClicked();
+                    if (!canChoose(clicker, Faction.SUN_SEEKER)) return;
                     this.plugin.getFactionManager().setFaction(clicker.getUniqueId(), Faction.SUN_SEEKER);
                     clicker.closeInventory();
                     this.plugin.getGameTask().startGracePeriod(clicker.getUniqueId());
@@ -81,6 +82,7 @@ public class ChoiceGUI extends InventoryGUI {
                 })
                 .consumer(event -> {
                     Player clicker = (Player) event.getWhoClicked();
+                    if (!canChoose(clicker, Faction.NIGHT_STALKER)) return;
                     this.plugin.getFactionManager().setFaction(clicker.getUniqueId(), Faction.NIGHT_STALKER);
                     clicker.closeInventory();
                     this.plugin.getGameTask().startGracePeriod(clicker.getUniqueId());
@@ -89,5 +91,18 @@ public class ChoiceGUI extends InventoryGUI {
         );
 
         super.decorate(player);
+    }
+
+    private boolean canChoose(Player player, Faction faction) {
+        if (!this.plugin.getConfigManager().isFactionBalanceEnabled()
+                || !this.plugin.getFactionManager().wouldExceedBalance(faction,
+                this.plugin.getConfigManager().getFactionBalanceMaxDifference())) return true;
+        String mode = this.plugin.getConfigManager().getFactionBalanceMode();
+        if (mode.equals("RESTRICT")) {
+            player.sendMessage(ChatColor.RED + "That faction is currently too far ahead in population. Please choose the other faction.");
+            return false;
+        }
+        player.sendMessage(ChatColor.YELLOW + "Faction balance warning: your choice will increase the population gap.");
+        return true;
     }
 }

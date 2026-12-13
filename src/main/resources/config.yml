@@ -10,6 +10,20 @@ safe-zone-recovery:
 
 light-threshold: 8
 
+# COMBINED uses the normal Minecraft light value; BLOCK and SKY isolate each source.
+light-detection: COMBINED
+
+faction-balance:
+  enabled: true
+  # Maximum allowed population gap after a player chooses a faction.
+  max-difference: 5
+  # WARN allows the choice with a warning; RESTRICT blocks choices that exceed the gap.
+  mode: WARN
+
+events:
+  # Effective light is shifted by this amount during Eternal Night / Solar Surge.
+  light-shift: 4
+
 disable-beds: true
 grace-period: 300
 
